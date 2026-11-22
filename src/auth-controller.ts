@@ -1,6 +1,6 @@
 import type { User } from 'oidc-client-ts';
 import type { Accessor } from 'solid-js';
-import { createMemo, createSignal, onCleanup, onMount, untrack } from 'solid-js';
+import { createMemo, createSignal, onCleanup, onSettled, untrack } from 'solid-js';
 
 import type { AuthContextValue } from './auth-context.ts';
 import type { AuthState } from './auth-state.ts';
@@ -89,7 +89,7 @@ export const createAuthContextValue = (config: Accessor<OidcAuthConfig>): AuthCo
     }
   };
 
-  const startSession = (plan: BootstrapPlan): void => {
+  const startSession = (plan: BootstrapPlan): (() => void) | undefined => {
     const { authority, clientId } = plan.config;
     let manager: AuthUserManager;
     try {
@@ -99,7 +99,7 @@ export const createAuthContextValue = (config: Accessor<OidcAuthConfig>): AuthCo
         discardCallback(plan.config);
       }
       commit(() => unauthenticated(toErrorMessage(error)));
-      return;
+      return undefined;
     }
     const signOutChannel = getSignOutChannel(authority, clientId);
 
@@ -133,21 +133,18 @@ export const createAuthContextValue = (config: Accessor<OidcAuthConfig>): AuthCo
       removeStoredUser(authority, clientId);
       commitEvent(() => unauthenticated());
     });
-    onCleanup(() => {
-      unsubscribeEvents();
-      unsubscribeRemoteSignOut();
-    });
-
     void (plan.isCallback ? processCallback(plan, manager) : lookupUser(plan, manager)).catch((error: unknown) =>
       commit(() => unauthenticated(toErrorMessage(error))),
     );
+    return () => {
+      unsubscribeEvents();
+      unsubscribeRemoteSignOut();
+    };
   };
 
   const bootstrapPlan = snapshot.bootstrap;
   if (bootstrapPlan !== null) {
-    onMount(() => {
-      startSession(bootstrapPlan);
-    });
+    onSettled(() => startSession(bootstrapPlan));
   }
 
   const runContextOperation = async (operation: (resolved: ResolvedAuthConfig) => Promise<void>): Promise<void> => {

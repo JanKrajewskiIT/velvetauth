@@ -1,6 +1,6 @@
 # VelvetAuth
 
-Browser-side OIDC authentication library for SolidJS applications.
+Browser-side OIDC authentication library for Solid 2 applications.
 
 Documentation: [Recron project docs](https://docs.bluebraces.online/projects/velvet-auth/).
 

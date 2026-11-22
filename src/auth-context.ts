@@ -1,6 +1,6 @@
 import type { User } from 'oidc-client-ts';
 import type { Accessor } from 'solid-js';
-import { createContext, useContext } from 'solid-js';
+import { createContext, getOwner, useContext } from 'solid-js';
 
 import { AUTH_ERROR_MESSAGES } from './errors.ts';
 import type { SignInOptions } from './sign-in.ts';
@@ -27,11 +27,11 @@ export interface AuthContextValue {
   readonly signInSilent: () => Promise<void>;
 }
 
-export const AuthContext = createContext<AuthContextValue>();
+export const AuthContext = createContext<AuthContextValue | null>(null);
 
 export const useAuth = (): AuthContextValue => {
-  const value = useContext(AuthContext);
-  if (value === undefined) {
+  const value = getOwner() === null ? null : useContext(AuthContext);
+  if (value === null) {
     throw new Error(AUTH_ERROR_MESSAGES.providerRequired);
   }
   return value;

@@ -1,8 +1,8 @@
 export { getAuthAccessToken } from './access-token.ts';
 export type { AuthContextValue } from './auth-context.ts';
 export { useAuth } from './auth-context.ts';
-export type { AuthProviderProps } from './AuthProvider.tsx';
-export { AuthProvider } from './AuthProvider.tsx';
+export type { AuthProviderProps } from './AuthProvider.ts';
+export { AuthProvider } from './AuthProvider.ts';
 export { handleAuthRedirectCallback } from './callback.ts';
 export { isOidcCallbackReturnUrl } from './callback-detection.ts';
 export type { OidcAuthConfig, OidcAuthUserManagerFactoryConfig } from './config.ts';
